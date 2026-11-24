@@ -6,8 +6,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -33,21 +35,29 @@ public class ClienteValidacaoService {
      * Variacoes que aparecem na planilha -> nome unico. A chave ja esta sem
      * acento, sem ponto e minuscula (ver chave()), entao "IND.", "Industria"
      * e "INDÚSTRIA" caem todos em "ind" / "industria".
+     *
+     * E a MESMA lista do SEGMENTOS do analytics-python/limpeza.py e do
+     * FrontEnd/src/stores/uploadStore.js. Mudou aqui, mude nos outros dois:
+     * senao uma linha passa por uma camada e e recusada na seguinte.
      */
     private static final Map<String, String> SEGMENTOS = Map.ofEntries(
             Map.entry("ind", "Indústria"),
             Map.entry("industria", "Indústria"),
+            Map.entry("industrial", "Indústria"),
             Map.entry("com", "Comércio"),
             Map.entry("comercio", "Comércio"),
             Map.entry("serv", "Serviços"),
+            Map.entry("servico", "Serviços"),
             Map.entry("servicos", "Serviços"),
-            Map.entry("varejo", "Varejo"),
             Map.entry("saude", "Saúde"),
-            Map.entry("agro", "Agro"),
-            Map.entry("agronegocio", "Agro"),
+            Map.entry("edu", "Educação"),
             Map.entry("educacao", "Educação"),
-            Map.entry("tecnologia", "Tecnologia"),
-            Map.entry("ti", "Tecnologia"));
+            Map.entry("tec", "Tecnologia"),
+            Map.entry("ti", "Tecnologia"),
+            Map.entry("tecnologia", "Tecnologia"));
+
+    private static final String SEGMENTOS_ACEITOS =
+            "Indústria, Comércio, Serviços, Saúde, Educação ou Tecnologia";
 
     public List<ClienteDTO> validarEPreparar(List<ClienteDTO> clientes) {
         if (clientes.isEmpty()) {
@@ -74,6 +84,24 @@ public class ClienteValidacaoService {
                     "Codigo repetido na planilha: " + String.join(", ", repetidos));
         }
 
+        // Mesma ideia: junta todos os segmentos desconhecidos, cada um com os
+        // codigos em que apareceu, para a pessoa corrigir tudo de uma vez.
+        Map<String, List<String>> desconhecidos = new LinkedHashMap<>();
+        for (ClienteDTO cliente : clientes) {
+            if (!SEGMENTOS.containsKey(chave(cliente.segmento()))) {
+                desconhecidos.computeIfAbsent(limpar(cliente.segmento()), s -> new ArrayList<>())
+                        .add(cliente.codigoCliente().trim().toUpperCase(Locale.ROOT));
+            }
+        }
+
+        if (!desconhecidos.isEmpty()) {
+            String lista = desconhecidos.entrySet().stream()
+                    .map(e -> "'" + e.getKey() + "' (" + String.join(", ", e.getValue()) + ")")
+                    .collect(Collectors.joining(", "));
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Segmento nao reconhecido: " + lista + ". Use " + SEGMENTOS_ACEITOS + ".");
+        }
+
         return clientes.stream()
                 .map(this::padronizar)
                 .toList();
@@ -94,9 +122,9 @@ public class ClienteValidacaoService {
                 c.uf() == null ? "" : c.uf().trim().toUpperCase(Locale.ROOT));
     }
 
-    /** Segmento desconhecido nao e erro: so sai sem espacos sobrando. */
+    /** So chega aqui segmento reconhecido (validarEPreparar recusa o resto). */
     private String padronizarSegmento(String segmento) {
-        return SEGMENTOS.getOrDefault(chave(segmento), limpar(segmento));
+        return SEGMENTOS.get(chave(segmento));
     }
 
     /** "ANA SOUZA" e "ana  souza" viram "Ana Souza". */

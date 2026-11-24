@@ -16,6 +16,8 @@ COLUNAS = ["codigo_cliente", "nome_cliente", "consultor", "segmento",
 OBRIGATORIAS = COLUNAS[0:8]         # as 8 primeiras são obrigatórias (cidade e uf não)
 
 # Dicionário: jeito que a pessoa escreveu (simplificado) -> nome oficial
+# É a MESMA lista do uploadStore.js (front) e do ClienteValidacaoService (Java):
+# mudou aqui, mude nos outros dois.
 SEGMENTOS = {"ind": "Indústria", "industria": "Indústria", "industrial": "Indústria",
              "com": "Comércio", "comercio": "Comércio",
              "serv": "Serviços", "servico": "Serviços", "servicos": "Serviços",

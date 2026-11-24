@@ -25,16 +25,22 @@ const COLUNAS = {
   uf:              ['uf', 'estado'],
 }
 
-/* Variações de segmento que a planilha traz e o nome único que o sistema usa. */
+/*
+  Variações de segmento que a planilha traz e o nome único que o sistema usa.
+  É a MESMA lista do ClienteValidacaoService (Java) e do limpeza.py (Python):
+  mudou aqui, mude nos outros dois, senão uma linha aprovada na tela é
+  recusada mais adiante.
+*/
 const SEGMENTOS = {
-  IND: 'Indústria',        INDUSTRIA: 'Indústria',
-  COM: 'Comércio',         COMERCIO: 'Comércio',
-  SERV: 'Serviços',        SERVICOS: 'Serviços',
-  VAREJO: 'Varejo',        SAUDE: 'Saúde',
-  AGRO: 'Agro',            AGRONEGOCIO: 'Agro',
-  EDUCACAO: 'Educação',    ENSINO: 'Educação',
-  TECNOLOGIA: 'Tecnologia', TI: 'Tecnologia',
+  IND: 'Indústria',   INDUSTRIA: 'Indústria', INDUSTRIAL: 'Indústria',
+  COM: 'Comércio',    COMERCIO: 'Comércio',
+  SERV: 'Serviços',   SERVICO: 'Serviços',    SERVICOS: 'Serviços',
+  SAUDE: 'Saúde',
+  EDU: 'Educação',    EDUCACAO: 'Educação',
+  TEC: 'Tecnologia',  TI: 'Tecnologia',       TECNOLOGIA: 'Tecnologia',
 }
+
+const SEGMENTOS_ACEITOS = 'Indústria, Comércio, Serviços, Saúde, Educação ou Tecnologia'
 
 /*
   Rótulos das validações: a chave é o `tipo` gravado em cada erro e o valor é
@@ -720,16 +726,22 @@ export const useUploadStore = defineStore('upload', {
         })
       }
 
-      /* ---- 5. Textos que precisam ser padronizados ---- */
+      /*
+        Segmento fora da lista é erro que BLOQUEIA (tipo formato): o Java e o
+        Python também o recusam, então deixar passar aqui só adiaria a recusa
+        para depois do envio, longe dos olhos de quem pode corrigir.
+      */
       if (registro.segmento && !Object.values(SEGMENTOS).includes(registro.segmento)) {
         this.registrarErro({
           linha,
           campo: ROTULOS.segmento,
-          tipo: 'padronizacao',
+          tipo: 'formato',
           valor: registro.segmento,
-          mensagem: `Segmento "${registro.segmento}" fora da lista padrão — revise a grafia.`,
+          mensagem: `Segmento "${registro.segmento}" não reconhecido — use ${SEGMENTOS_ACEITOS}.`,
         })
       }
+
+      /* ---- 5. Textos que precisam ser padronizados ---- */
 
       /* "METALURGICA SILVA" e "metalurgica silva" viram cadastro inconsistente. */
       const nome = registro.nome

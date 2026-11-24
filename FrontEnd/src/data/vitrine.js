@@ -35,9 +35,9 @@ export const indicadores = [
 */
 export const faturamentoPorSegmento = [
   { segmento: 'Indústria', valor: 1_480_000, rotulo: 'R$ 1,48M', cor: '#2BB98B' },
-  { segmento: 'Varejo',    valor: 1_040_000, rotulo: 'R$ 1,04M', cor: '#1D9E75' },
+  { segmento: 'Comércio',  valor: 1_040_000, rotulo: 'R$ 1,04M', cor: '#1D9E75' },
   { segmento: 'Serviços',  valor: 860_000,   rotulo: 'R$ 860k',  cor: '#198A66' },
   { segmento: 'Saúde',     valor: 620_000,   rotulo: 'R$ 620k',  cor: '#147356' },
-  { segmento: 'Agro',      valor: 480_000,   rotulo: 'R$ 480k',  cor: '#105C45' },
+  { segmento: 'Tecnologia', valor: 480_000,  rotulo: 'R$ 480k',  cor: '#105C45' },
   { segmento: 'Educação',  valor: 340_000,   rotulo: 'R$ 340k',  cor: '#0C4534' },
 ]
