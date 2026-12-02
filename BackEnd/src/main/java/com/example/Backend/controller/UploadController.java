@@ -1,6 +1,11 @@
 package com.example.Backend.controller;
 
+import com.example.Backend.config.ExemplosSwagger;
 import com.example.Backend.dto.LoteDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.example.Backend.dto.UploadRequest;
 import com.example.Backend.model.UploadLote;
 import com.example.Backend.model.Usuario;
@@ -28,6 +33,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/upload")
+@Tag(name = "2. Envio da planilha", description = "Validação no servidor e envio ao ETL em Python")
 public class UploadController {
 
     private final UploadService service;
@@ -42,6 +48,11 @@ public class UploadController {
      * 400/422/502/503 com {"mensagem"} quando algo deu errado (ver UploadService).
      */
     @PostMapping
+    @Operation(summary = "Envia a carteira: valida, cria o lote e chama o Python",
+            description = "**Grava de verdade no banco** (o lote passa a ser a base atual do dashboard). "
+                    + "201 = PROCESSADO; 202 = o Python ainda está processando; 502/503 = problema ao falar com o Python.")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = "application/json", examples =
+            @ExampleObject(name = "Carteira com 2 clientes", value = ExemplosSwagger.UPLOAD)))
     public ResponseEntity<LoteDTO> enviar(@RequestBody @Valid UploadRequest corpo,
                                           @AuthenticationPrincipal Usuario usuario) {
         LoteDTO lote = service.enviar(corpo, usuario == null ? null : usuario.getEmail());
@@ -50,6 +61,7 @@ public class UploadController {
     }
 
     @GetMapping
+    @Operation(summary = "Histórico dos últimos 20 envios")
     public List<LoteDTO> historico() {
         return service.historico();
     }

@@ -1,5 +1,6 @@
 package com.example.Backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.example.Backend.dto.DashboardDTO;
 import com.example.Backend.service.PainelService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/dashboard")
+@Tag(name = "3. Dashboard e clientes", description = "Estatísticas do último lote e a carteira atual")
 public class DashboardController {
 
     private final PainelService service;

@@ -1,5 +1,6 @@
 package com.example.Backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.example.Backend.model.Telemetria;
 import com.example.Backend.service.TelemetriaService;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import java.util.List;
 /** CRUD de Telemetria em /api/telemetrias. */
 @RestController
 @RequestMapping("/api/telemetrias")
+@Tag(name = "5. Cadastros auxiliares", description = "CRUDs de apoio (não usados pelas telas)")
 public class TelemetriaController {
 
     private final TelemetriaService service;

@@ -1,5 +1,6 @@
 package com.example.Backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.example.Backend.model.Insight;
 import com.example.Backend.service.InsightService;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import java.util.List;
 /** CRUD de Insight em /api/insights. */
 @RestController
 @RequestMapping("/api/insights")
+@Tag(name = "5. Cadastros auxiliares", description = "CRUDs de apoio (não usados pelas telas)")
 public class InsightController {
 
     private final InsightService service;

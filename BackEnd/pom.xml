@@ -42,6 +42,14 @@
 			<version>4.5.0</version>
 		</dependency>
 
+		<!-- Swagger UI em /swagger-ui.html e especificacao OpenAPI em /v3/api-docs.
+		     A linha 3.2.0 e a compilada sobre o Spring Boot 4.1. -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.2.0</version>
+		</dependency>
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>

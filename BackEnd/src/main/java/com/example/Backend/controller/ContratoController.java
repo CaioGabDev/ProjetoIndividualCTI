@@ -1,5 +1,6 @@
 package com.example.Backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.example.Backend.model.Contrato;
 import com.example.Backend.service.ContratoService;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import java.util.List;
 /** CRUD de Contrato em /api/contratos. */
 @RestController
 @RequestMapping("/api/contratos")
+@Tag(name = "5. Cadastros auxiliares", description = "CRUDs de apoio (não usados pelas telas)")
 public class ContratoController {
 
     private final ContratoService service;

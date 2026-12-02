@@ -49,6 +49,11 @@ public class SecurityConfig {
                         // Conferencia do deploy: precisa responder sem login.
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
 
+                        // Documentacao (Swagger). A PAGINA e publica, mas as rotas
+                        // protegidas continuam exigindo token: no Swagger ele e
+                        // informado pelo botao "Authorize" (ver OpenApiConfig).
+                        .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+
                         // Excluir conta e acao de administrador.
                         .requestMatchers(HttpMethod.DELETE, "/api/usuarios/**").hasRole("ADMIN")
 

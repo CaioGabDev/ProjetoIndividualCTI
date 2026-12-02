@@ -1,5 +1,6 @@
 package com.example.Backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.example.Backend.dto.ClienteResumoDTO;
 import com.example.Backend.model.Cliente;
 import com.example.Backend.service.ClienteService;
@@ -16,6 +17,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/clientes")
+@Tag(name = "3. Dashboard e clientes", description = "Estatísticas do último lote e a carteira atual")
 public class ClienteController {
 
     private final ClienteService service;

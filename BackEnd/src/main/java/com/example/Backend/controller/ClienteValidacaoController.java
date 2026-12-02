@@ -1,6 +1,11 @@
 package com.example.Backend.controller;
 
+import com.example.Backend.config.ExemplosSwagger;
 import com.example.Backend.dto.ClienteDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.example.Backend.service.ClienteValidacaoService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -25,6 +30,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/clientes")
+@Tag(name = "2. Envio da planilha", description = "Validação no servidor e envio ao ETL em Python")
 public class ClienteValidacaoController {
 
     private final ClienteValidacaoService service;
@@ -41,6 +47,14 @@ public class ClienteValidacaoController {
      * MethodArgumentNotValidException) — o GlobalExceptionHandler trata os dois.
      */
     @PostMapping("/validar")
+    @Operation(summary = "Valida a planilha no servidor, sem gravar",
+            description = "Refaz as validações do front (never trust the client) e devolve a lista padronizada. "
+                    + "Erro em algum item: 400 com o índice da linha, o campo e o motivo.")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = "application/json", examples = {
+            @ExampleObject(name = "Dois clientes válidos (200)", value = ExemplosSwagger.VALIDAR_OK),
+            @ExampleObject(name = "Campos inválidos (400)", value = ExemplosSwagger.VALIDAR_CAMPOS_INVALIDOS),
+            @ExampleObject(name = "Código repetido (400)", value = ExemplosSwagger.VALIDAR_CODIGO_REPETIDO),
+            @ExampleObject(name = "Segmento não reconhecido (400)", value = ExemplosSwagger.VALIDAR_SEGMENTO_DESCONHECIDO)}))
     public ResponseEntity<List<ClienteDTO>> validar(
             @RequestBody List<@Valid @NotNull ClienteDTO> clientes) {
         return ResponseEntity.ok(service.validarEPreparar(clientes));
