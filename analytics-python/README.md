@@ -161,7 +161,17 @@ stateDiagram-v2
 
 ### `POST /testar`
 
-Recebe uma **lista** de linhas (o mesmo formato de [`amostras/clientes.json`](amostras/clientes.json)), executa `tratar()` e `calcular()` e devolve o JSON completo de estatísticas. Não abre conexão com o banco: é o jeito mais rápido de conferir uma mudança na limpeza ou nos cálculos.
+Recebe uma **lista** de linhas (o mesmo formato de [`amostras/clientes.json`](amostras/clientes.json)), executa `tratar()` e `calcular()` e devolve o JSON completo de estatísticas, mais a lista `rejeitadas` com a linha, o código, o nome e o **motivo** de cada recusa. Não abre conexão com o banco: é o jeito mais rápido de conferir uma mudança na limpeza ou nos cálculos.
+
+No Swagger (`/docs`), abra o `POST /testar`, clique em **Try it out** e escolha um corpo pronto na lista **Examples**:
+
+| Exemplo | Conteúdo | Resposta |
+|---|---|---|
+| Linha válida (com sujeira para limpar) | `ANA SOUZA`, `IND.`, nível `a`, `R$ 1.850.000,50`, `15/01/2025`, `sp` | `200`: tudo padronizado, `rejeitadas` vazia |
+| Linha inválida | consultor vazio, segmento `Agro`, nível `D`, faturamento negativo, data `31/02/2025` | `422`: `Nenhuma linha válida para calcular.` com os 5 motivos |
+| Uma válida e uma inválida | as duas acima | `200`: estatísticas da válida e a inválida em `rejeitadas` |
+
+Os exemplos ficam em `EXEMPLOS_TESTAR`, no `api.py`.
 
 ---
 

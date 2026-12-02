@@ -11,7 +11,7 @@
 import os                                           # lê a variável ETL_API_KEY
 import traceback                                    # mostra o erro completo no log
 
-from fastapi import FastAPI, Header, HTTPException  # cria a API e devolve erros HTTP
+from fastapi import Body, FastAPI, Header, HTTPException  # cria a API e devolve erros HTTP
 from pydantic import BaseModel                      # descreve o formato do JSON que chega
 
 import config                                       # carrega o .env (senha do banco, chave)
@@ -22,6 +22,50 @@ from main import processar_lote
 
 app = FastAPI(title="CTI Insights — ETL em Python")
 conexao = None                                      # conexão com o Azure (criada no 1o uso)
+
+# Linhas de exemplo do POST /testar: no Swagger (/docs) elas aparecem na lista
+# "Examples" e preenchem o corpo sozinhas, sem precisar digitar a planilha.
+LINHA_VALIDA = {                                    # válida, mas escrita "suja" de propósito
+    "codigo_cliente": "CTI001",
+    "nome_cliente": "Metalúrgica Horizonte",
+    "consultor": "ANA SOUZA",                       # -> Ana Souza
+    "segmento": "IND.",                             # -> Indústria
+    "nivel_cliente": "a",                           # -> A
+    "faturamento_anual": "R$ 1.850.000,50",         # -> 1850000.5
+    "servicos_contratados": "internet dedicada; Firewall;;backup",  # -> 3 serviços
+    "data_contratacao": "15/01/2025",               # -> 2025-01-15
+    "cidade": "Campinas",
+    "uf": "sp",                                     # -> SP
+}
+LINHA_INVALIDA = {                                  # 5 motivos de recusa na mesma linha
+    "codigo_cliente": "CTI002",
+    "nome_cliente": "Fazenda Boa Terra",
+    "consultor": "",                                # obrigatório vazio
+    "segmento": "Agro",                             # fora da lista de segmentos
+    "nivel_cliente": "D",                           # fora de A/B/C
+    "faturamento_anual": "-450000",                 # negativo
+    "servicos_contratados": "Backup",
+    "data_contratacao": "31/02/2025",               # data que não existe
+    "cidade": "Mogi Mirim",
+    "uf": "SP",
+}
+EXEMPLOS_TESTAR = {
+    "valida": {
+        "summary": "Linha válida (com sujeira para limpar)",
+        "description": "Passa na validação e mostra a padronização: nome, segmento, nível, valor, serviços, data e UF.",
+        "value": [LINHA_VALIDA],
+    },
+    "invalida": {
+        "summary": "Linha inválida",
+        "description": "Recusada com 5 motivos. Como não sobra cliente válido, a resposta é 422 com os motivos.",
+        "value": [LINHA_INVALIDA],
+    },
+    "valida_e_invalida": {
+        "summary": "Uma válida e uma inválida",
+        "description": "Calcula as estatísticas com a válida e lista a inválida em \"rejeitadas\".",
+        "value": [LINHA_VALIDA, LINHA_INVALIDA],
+    },
+}
 
 
 class Pedido(BaseModel):
@@ -64,6 +108,12 @@ def etl(pedido: Pedido, x_etl_key: str | None = Header(default=None)):
 
 
 @app.post("/testar")                                # POST /testar: calcula sem gravar nada no banco
-def testar(linhas: list[dict]):
+def testar(linhas: list[dict] = Body(openapi_examples=EXEMPLOS_TESTAR)):
     res = tratar(linhas)
-    return calcular(res, len(linhas))
+    if len(res["tratado"]["codigo_cliente"]) == 0:  # nenhuma linha passou: não há o que calcular
+        raise HTTPException(status_code=422,
+                            detail={"mensagem": "Nenhuma linha válida para calcular.",
+                                    "rejeitadas": res["rejeitadas"]})
+    resultado = calcular(res, len(linhas))
+    resultado["rejeitadas"] = res["rejeitadas"]     # linha, código, nome e motivo de cada recusa
+    return resultado
