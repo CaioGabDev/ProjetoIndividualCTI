@@ -9,7 +9,7 @@
 **Sistema web que transforma a planilha de clientes da CTI em indicadores e análises.**
 
 [Aplicação](https://projeto-individual-cti.vercel.app/) ·
-[API Java](https://patient-compassion-production-93bb.up.railway.app/api/health) ·
+[API Java](https://patient-compassion-production-93bb.up.railway.app/swagger-ui.html) ·
 [API Python](https://projetoindividualcti-production.up.railway.app/docs)
 
 </div>
@@ -93,7 +93,7 @@ flowchart LR
 **Regras da arquitetura**
 
 - O **front nunca acessa o banco** e nunca chama o Python: toda requisição passa pela API Java, que confere o token.
-- O **Python não fica exposto ao usuário**: ele só aceita o `POST /etl` que traz a chave `X-ETL-Key` combinada com o Java.
+- O **front nunca chama o Python**. A rota que grava (`POST /etl`) exige a chave `X-ETL-Key` combinada com o Java quando `ETL_API_KEY` está preenchida. As rotas de consulta do Python (`/saude`, `/docs` e `/testar`, que calcula sem gravar) são públicas.
 - Os dois serviços de back-end usam **o mesmo banco PostgreSQL**. As tabelas são criadas pelo Hibernate quando o Java sobe (`ddl-auto=update`); o Python só lê e grava nelas.
 - As senhas, a chave do JWT e a chave do ETL ficam em **variáveis de ambiente**, nunca no Git.
 
@@ -239,6 +239,7 @@ Cada envio de planilha vira um **lote**. Os clientes ficam ligados ao lote que o
 |---|---|---|
 | Aplicação (FrontEnd) | Vercel | https://projeto-individual-cti.vercel.app/ |
 | API Java · health check | Railway | https://patient-compassion-production-93bb.up.railway.app/api/health |
+| API Java · Swagger | Railway | https://patient-compassion-production-93bb.up.railway.app/swagger-ui.html |
 | API Python · health check | Railway | https://projetoindividualcti-production.up.railway.app/saude |
 | API Python · Swagger | Railway | https://projetoindividualcti-production.up.railway.app/docs |
 | API Python · ReDoc | Railway | https://projetoindividualcti-production.up.railway.app/redoc |

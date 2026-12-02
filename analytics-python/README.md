@@ -286,7 +286,7 @@ linha 34 - consultor: vazio ou inválido | data_contratacao: vazio ou inválido
            | nivel_cliente: 'D' fora de A/B/C | faturamento_anual: negativo
 ```
 
-O front e o Java aplicam as mesmas regras antes do envio, então no fluxo normal nenhuma linha chega aqui para ser recusada; a limpeza do Python é a **última proteção** para chamadas que não passaram pelas outras camadas. Se houver recusas, a quantidade entra na mensagem do lote (`ETL concluído: 28 clientes tratados, 2 linhas recusadas na limpeza.`).
+O front e o Java cobrem todas essas regras antes do envio (e são até mais rígidos: recusam faturamento **zero**, que o Python aceita), então no fluxo normal nenhuma linha chega aqui para ser recusada; a limpeza do Python é a **última proteção** para chamadas que não passaram pelas outras camadas. Se houver recusas, a quantidade entra na mensagem do lote (`ETL concluído: 28 clientes tratados, 2 linhas recusadas na limpeza.`).
 
 ---
 

@@ -154,7 +154,7 @@ flowchart LR
 | **Componentização** | `Grafico.vue` encapsula o Chart.js e é reutilizado em todos os gráficos; `Esqueleto.vue` desenha o carregamento; `NumeroAnimado`, `Sparkline`, `AppIcon`, `MarcaAncora` são peças reaproveitadas |
 | **Estado centralizado** | Sessão e planilha vivem no Pinia: o relatório lê os mesmos dados que a tela de envio produziu, sem recalcular nem passar props entre rotas |
 | **Fonte única de verdade** | Estatísticas vêm prontas do Python: o dashboard só formata e desenha. Chaves do `localStorage` e rotas públicas existem num lugar só (`api.js`) |
-| **Carregamento sob demanda** | Telas do painel com `import()` dinâmico; `exportar.js` só é baixado ao clicar em exportar |
+| **Carregamento sob demanda** | Telas do painel com `import()` dinâmico; na tela de Clientes, `exportar.js` só é baixado ao clicar em exportar |
 
 ---
 

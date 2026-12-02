@@ -6,7 +6,9 @@ API REST do CTI Insights em **Spring Boot**. É a camada de **segurança e de re
 |---|---|
 | API em produção (Railway) | https://patient-compassion-production-93bb.up.railway.app/api |
 | Health check | https://patient-compassion-production-93bb.up.railway.app/api/health |
-| Local | http://localhost:8080/api |
+| **Swagger UI** (testar as rotas) | https://patient-compassion-production-93bb.up.railway.app/swagger-ui.html |
+| Especificação OpenAPI (JSON) | https://patient-compassion-production-93bb.up.railway.app/v3/api-docs |
+| Local | http://localhost:8080/api · http://localhost:8080/swagger-ui.html |
 
 [← Voltar ao README geral](../README.md)
 
@@ -26,7 +28,8 @@ API REST do CTI Insights em **Spring Boot**. É a camada de **segurança e de re
 10. [Configuração](#configuração)
 11. [Como rodar](#como-rodar)
 12. [Deploy](#deploy)
-13. [Testando com curl](#testando-com-curl)
+13. [Testando pelo Swagger](#testando-pelo-swagger)
+14. [Testando com curl](#testando-com-curl)
 
 ---
 
@@ -42,6 +45,7 @@ API REST do CTI Insights em **Spring Boot**. É a camada de **segurança e de re
 | Bean Validation (Jakarta Validation) | via `spring-boot-starter-validation` | `@NotBlank`, `@Email`, `@Pattern`, `@Positive` nos DTOs |
 | Auth0 **java-jwt** | 4.5.0 | Gera e confere o token JWT (HMAC-SHA256) |
 | Driver JDBC PostgreSQL | via Boot 4.1 | Conexão com o PostgreSQL (Azure Database for PostgreSQL ou Neon) |
+| springdoc-openapi (`starter-webmvc-ui`) | 3.2.0 | Gera a especificação OpenAPI a partir dos controllers e serve o Swagger UI |
 | Maven Wrapper (`mvnw`) | Maven 3.9 | Build sem instalar o Maven |
 
 > **Biblioteca JWT:** o projeto usa a **java-jwt da Auth0** (`com.auth0:java-jwt`), não a JJWT. As duas cumprem o mesmo papel (assinar e validar tokens); a escolha não muda o formato do token.
@@ -65,7 +69,7 @@ API REST do CTI Insights em **Spring Boot**. É a camada de **segurança e de re
 Tudo o que roda no navegador pode ser alterado: dá para desligar o JavaScript, editar a requisição no DevTools ou chamar a API direto pelo Postman ou Thunder Client. Por isso o back-end **refaz todas as validações** que o front já fez e só confia no que ele mesmo conferiu:
 
 - o corpo da requisição é convertido em **DTOs** (`record`) com anotações de validação: campos que não existem no DTO (como `id` ou `perfil`) são simplesmente ignorados;
-- a identidade vem **do token**, nunca de um id enviado no corpo ou na URL (`@AuthenticationPrincipal`);
+- quem está pedindo vem **do token** (`@AuthenticationPrincipal`), nunca do corpo. Onde a rota recebe um id na URL, como `PUT /api/usuarios/{id}`, o id do token é conferido: só o dono da conta ou um ADMIN pode alterá-la;
 - o filtro **busca o usuário no banco a cada requisição**: uma conta excluída deixa de funcionar na hora, mesmo com um token ainda dentro da validade;
 - respostas nunca devolvem a entidade `Usuario`: saem como `UsuarioRespostaDTO`, sem o hash da senha.
 
@@ -149,6 +153,8 @@ flowchart LR
 | `SecurityConfig` | config | Rotas públicas e protegidas, sessão stateless, 401 sem token, BCrypt, `AuthenticationManager` |
 | `CorsConfig` | config | Origens que podem chamar a API pelo navegador |
 | `AdminInicial` | config | Cria um ADMIN a partir de `ADMIN_EMAIL`/`ADMIN_PASSWORD` na primeira subida |
+| `OpenApiConfig` | config | Título do Swagger, botão **Authorize** (esquema `bearerAuth`) e servidor relativo `/` |
+| `ExemplosSwagger` | config | Corpos de exemplo selecionáveis no Swagger (cadastro, login, validação, upload) |
 | `Usuario`, `Perfil` | model | Tabela `usuarios`; implementa `UserDetails`; perfil vira `ROLE_USER` ou `ROLE_ADMIN` |
 | `CadastroDTO`, `LoginDTO`, `AtualizarUsuarioDTO`, `TokenDTO`, `UsuarioRespostaDTO` | dto | Formatos de entrada e saída |
 
@@ -198,7 +204,7 @@ Todas as rotas começam com `/api`. Rotas marcadas como **Token** exigem o cabe�
 | `GET` | `/api/usuarios` | Token | Lista os usuários | `200` |
 | `GET` | `/api/usuarios/{id}` | Token | Busca um usuário | `200` / `404` |
 | `POST` | `/api/usuarios` | Token | Cria um usuário | `201` |
-| `PUT` | `/api/usuarios/{id}` | Token | Atualiza nome, e-mail, cargo e (opcional) senha | `200` |
+| `PUT` | `/api/usuarios/{id}` | Dono da conta ou **ADMIN** | Atualiza nome, e-mail, cargo e (opcional) senha | `200` · `403` para outro usuário |
 | `DELETE` | `/api/usuarios/{id}` | **ADMIN** | Exclui um usuário (não deixa excluir o último ADMIN) | `204` |
 | `POST` | `/api/clientes/validar` | Token | Valida e padroniza uma lista de `ClienteDTO` sem gravar | `200` lista padronizada |
 | `POST` | `/api/upload` | Token | Valida, cria o lote e dispara o ETL em Python | `201` lote `PROCESSADO` · `202` ainda processando |
@@ -316,7 +322,9 @@ flowchart TD
 |---|---|
 | Sempre liberado | `OPTIONS /**` (preflight do CORS) |
 | Público | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/health` |
+| Público (documentação) | `GET /swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs/**`: só a página; as rotas continuam exigindo token |
 | Somente `ADMIN` | `DELETE /api/usuarios/**` |
+| Dono da conta ou `ADMIN` | `PUT /api/usuarios/{id}` (conferido no `UsuarioController`) |
 | Qualquer usuário logado | todo o resto |
 
 Outras decisões:
@@ -411,7 +419,7 @@ X-ETL-Key: {ETL_KEY}
 | Python respondeu erro (`422`/`500`) | `422` | Motivo devolvido pelo Python (`detail`) |
 | Python desligado ou URL errada | `503` | "Não foi possível falar com o serviço de análise" |
 
-Em todas as falhas o lote fica marcado como `ERRO` com o motivo, que aparece no histórico de envios.
+Nos erros `400` o lote nem chega a ser criado. Nas falhas com o Python (`422`, `502`, `503`) o lote já existe e fica marcado como `ERRO` com o motivo, que aparece no histórico de envios.
 
 ---
 
@@ -496,6 +504,26 @@ java -jar target/Backend-0.0.1-SNAPSHOT.jar
 O repositório também tem o workflow [`.github/workflows/main_cti-api-caiogab.yml`](../.github/workflows/main_cti-api-caiogab.yml), que compila com Java 21 e publica no Azure App Service a cada push na `main`.
 
 ---
+
+## Testando pelo Swagger
+
+Abra https://patient-compassion-production-93bb.up.railway.app/swagger-ui.html (local: http://localhost:8080/swagger-ui.html). As rotas aparecem em grupos numerados, já editáveis (sem precisar clicar em *Try it out*), e os corpos de requisição têm exemplos prontos na lista **Examples**.
+
+| Passo | Grupo / rota | Exemplo a escolher | Resultado esperado |
+|---|---|---|---|
+| 1 | *6. Saúde da API* · `GET /api/health` | | `200 {"status":"ok"}` |
+| 2 | *3. Dashboard e clientes* · `GET /api/dashboard` (ainda sem token) | | `401`: a rota é protegida |
+| 3 | *1. Autenticação* · `POST /api/auth/register` | Cadastro inválido (400) | `400` com o motivo de cada campo |
+| 4 | *1. Autenticação* · `POST /api/auth/register` (só na 1ª vez) | Cadastro válido | `201` com o usuário, sem a senha |
+| 5 | *1. Autenticação* · `POST /api/auth/login` | Senha errada (401) | `401 E-mail ou senha invalidos` |
+| 6 | *1. Autenticação* · `POST /api/auth/login` | Login válido | `200` com o `token` |
+| 7 | botão **Authorize** (cadeado no topo) | cole só o token | os cadeados ficam fechados |
+| 8 | *2. Envio da planilha* · `POST /api/clientes/validar` | Dois clientes válidos | `200` com os textos padronizados (`IND.` → `Indústria`, `ANA SOUZA` → `Ana Souza`) |
+| 9 | *2. Envio da planilha* · `POST /api/clientes/validar` | Campos inválidos · Código repetido · Segmento não reconhecido | `400` com o índice da linha, o campo e o motivo |
+| 10 | *2. Envio da planilha* · `POST /api/upload` | Carteira com 2 clientes | `201` com o lote `PROCESSADO` (**grava no banco** e vira a base do dashboard) |
+| 11 | *3. Dashboard e clientes* · `GET /api/dashboard` | | `200` com as estatísticas calculadas pelo Python |
+
+O token fica salvo na página (`persist-authorization`), então recarregar não pede o Authorize de novo. O passo 10 troca a base atual exibida no site; para a apresentação, faça o upload pela tela **Enviar planilha** se quiser manter a carteira completa no dashboard.
 
 ## Testando com curl
 
