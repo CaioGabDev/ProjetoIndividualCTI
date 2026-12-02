@@ -16,10 +16,10 @@ public final class ExemplosSwagger {
 
     public static final String CADASTRO = """
             {
-              "nome": "Ana Souza",
-              "email": "ana@cti.com",
-              "cargo": "Gestora comercial",
-              "senha": "senha1234"
+              "nome": "Maicon Gamer",
+              "email": "maicon@gamer.com",
+              "cargo": "Gamer",
+              "senha": "gamer1234"
             }""";
 
     public static final String CADASTRO_INVALIDO = """
@@ -31,13 +31,13 @@ public final class ExemplosSwagger {
 
     public static final String LOGIN = """
             {
-              "email": "ana@cti.com",
-              "senha": "senha1234"
+              "email": "maicon@gamer.com",
+              "senha": "gamer1234"
             }""";
 
     public static final String LOGIN_SENHA_ERRADA = """
             {
-              "email": "ana@cti.com",
+              "email": "maicon@gamer.com",
               "senha": "senhaErrada9"
             }""";
 
