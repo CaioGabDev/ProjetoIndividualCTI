@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Espelho do Maven Central para TODO download do build (dependencias, plugins,
+  POM pai e BOMs importados). O build do Railway deixou de conseguir acessar
+  repo.maven.apache.org; o espelho do Google tem o mesmo conteudo.
+  Ativado pelo .mvn/maven.config, que o Maven le sozinho.
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <mirrors>
+    <mirror>
+      <id>google-maven-central</id>
+      <name>Maven Central (espelho do Google)</name>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
