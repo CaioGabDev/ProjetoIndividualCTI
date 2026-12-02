@@ -29,9 +29,29 @@ public class CorsConfig {
             "http://localhost:5173",
             "http://127.0.0.1:5173");
 
+    /*
+     * O endereco publico da PROPRIA API, que a plataforma informa sozinha:
+     * Railway em RAILWAY_PUBLIC_DOMAIN, Azure App Service em WEBSITE_HOSTNAME.
+     *
+     * Precisa estar na lista por causa do Swagger, que roda no mesmo endereco
+     * da API: o navegador manda Origin https://<api>, mas o Java esta atras do
+     * proxy da plataforma e enxerga a requisicao como http://...:8080. Para ele
+     * isso parece outro site, e sem esta linha a resposta seria
+     * "403 Invalid CORS request".
+     */
+    private static final List<String> VARIAVEIS_DO_PROPRIO_DOMINIO = List.of(
+            "RAILWAY_PUBLIC_DOMAIN",
+            "WEBSITE_HOSTNAME");
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource(@Value("${cors.origins:}") String origensExtras) {
         List<String> origens = new ArrayList<>(ORIGENS_LOCAIS);
+
+        VARIAVEIS_DO_PROPRIO_DOMINIO.stream()
+                .map(System::getenv)
+                .filter(dominio -> dominio != null && !dominio.isBlank())
+                .map(dominio -> "https://" + dominio.trim())
+                .forEach(origens::add);
 
         Arrays.stream(origensExtras.split(","))
                 .map(String::trim)
