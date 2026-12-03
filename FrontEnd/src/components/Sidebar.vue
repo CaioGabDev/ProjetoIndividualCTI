@@ -34,11 +34,14 @@ function sair() {
 <template>
   <!--
     Celular: position fixed, deslizando de fora da tela (-translate-x-full).
-    lg para cima: volta a ser uma coluna normal do flex (lg:static) e o
-    translate é anulado, então o estado da gaveta deixa de importar.
+    lg para cima: vira uma coluna do flex presa no topo (lg:sticky) e com a
+    altura da janela (lg:h-screen). Sem isso a coluna esticava até a altura
+    da página inteira e, nas telas longas (Dashboard, Clientes), o rodapé com
+    Configurações e o usuário só aparecia rolando até o fim. O translate é
+    anulado, então o estado da gaveta deixa de importar.
   -->
   <aside
-    class="fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950 transition-transform duration-300 ease-saida lg:static lg:translate-x-0 lg:bg-zinc-900/30"
+    class="fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col overflow-y-auto border-r border-zinc-800 bg-zinc-950 transition-transform duration-300 ease-saida lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:bg-zinc-900/30"
     :class="aberto ? 'translate-x-0' : '-translate-x-full'">
 
     <!-- Marca -->
